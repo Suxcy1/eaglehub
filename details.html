@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Rentals | Premium Properties</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <link rel="stylesheet" href="/css/details.css">
+</head>
+
+<body>
+    <main class="container">
+        <!-- Main Images Slider -->
+        <section class="main-slider" id="mainSlider"></section>
+
+        <!-- Property Header
+        <section class="property-header">
+            <div class="price-badge">4,500<span>/month</span></div>
+            <h1 id="propertyTitle">Modern Luxury Apartment</h1>
+            <div class="property-meta">
+                <span class="category" id="categories"></span>
+                <span class="rating-badge"><i class="fas fa-star"></i> 4.8</span>
+            </div>
+            <div class="address" id="propertyAddress">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>123 Luxury Avenue, Manhattan, NY 10001</span>
+            </div>
+        </section>
+
+        Action Buttons 
+        <section class="action-buttons">
+            <button class="btn-primary book-btn">
+                <i class="fas fa-calendar-check"></i> Book Now
+            </button>
+            <button class="btn-secondary chat-btn">
+                <i class="fas fa-comments"></i> Chat
+            </button>
+            <button class="btn-outline profile-btn">
+                <i class="fas fa-user-tie"></i> Seller Profile
+            </button>
+        </section> -->
+
+        <!-- HTML -->
+        <section class="property-header">
+            <h1 class="property-title" id="propertyTitle"></h1>
+            <div class="price-container">
+                <span class="price" id="propertyPrice"></span>
+                <span class="price-period">/month</span>
+            </div>
+            <div class="Reviews-container">
+                <h4>Customer Reviews</h4>
+                <span class="reviews" id="propertyRating"></span>
+            </div>
+            <div class="property-meta">
+                <div class="address" id="propertyAddress">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span class="address-text"></span>
+                </div>
+                <div class="category-container">
+                    <span class="category-badge" id="propertyCategory"></span>
+                </div>
+                <div class="category-container">
+                    <span class="address" id="created">Created Date</span>
+                    <span class="address" id="LastUpdate">Last Update</span>
+                    <span class="address" id="seller"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="action-buttons">
+            <button class="btn btn-book" data-action="book">
+                <i class="fas fa-calendar-check"></i>
+                <span>Book Now</span>
+            </button>
+            <button class="btn btn-chat" data-action="chat">
+                <i class="fas fa-comments"></i>
+                <span>Chat with Seller</span>
+            </button>
+            <button class="btn btn-profile" data-action="profile">
+                <i class="fas fa-user-tie"></i>
+                <span>Seller Profile</span>
+            </button>
+        </section>
+
+        <!-- Description & Images -->
+        <section class="property-details">
+            <h2>About This Property</h2>
+            <p id="propertyDescription"></p>
+            <div class="description-gallery" id="decImages"></div>
+        </section>
+
+        <!-- Similar Properties -->
+        <section class="similar-properties">
+            <h2>Similar Listings</h2>
+            <div class="similar-listings" id="similarItems"></div>
+        </section>
+
+        <!-- Rating Modal -->
+        <div id="ratingModal" class="modal">
+            <div class="modal-content">
+                <button class="close-btn" data-action="close">&times;</button>
+                <h3>Rate Your Experience</h3>
+                <p class="rating-text">How would you rate your interaction with this seller?</p>
+                <div class="stars-container"></div>
+                <p class="rating-subtext">Your feedback helps us maintain quality standards</p>
+            </div>
+        </div>
+
+        <div id="loginPrompt" style="display: none;">
+            <p>Please log in to add items to your cart.</p>
+            <button id="loginButton">Log In</button>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="/javaScipt/firebase.js"></script>
+    <script src="/javaScipt/details.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,165 @@
+/* General Reset */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    background: #f5f5f5;
+}
+
+/* Container Layout */
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar Styles */
+.sidebar {
+    background: orange;
+    color: #fff;
+    width: 250px;
+    height: 100%;
+    padding: 20px;
+    overflow: hidden;
+    transition: width 0.3s ease-in-out;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.sidebar.collapsed {
+    width: 70px;
+    padding: 10px 5px;
+}
+
+/* Sidebar Items */
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    text-align: center;
+}
+
+.sidebar li {
+    margin: 20px 0;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #fff;
+    padding: 10px;
+    border-radius: 5px;
+    transition: background 0.3s ease;
+}
+
+/* Icon and Text Handling */
+.sidebar .icon {
+    font-size: 1.5rem;
+    margin-right: 15px;
+    transition: margin-right 0.3s ease, font-size 0.3s ease;
+}
+
+.sidebar.collapsed .icon {
+    margin-right: 0;
+    text-align: center;
+    width: 100%;
+}
+
+.sidebar .text {
+    opacity: 1;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.sidebar.collapsed .text {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+/* Toggle Button */
+.toggle-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: orange;
+    color: #fff;
+    padding: 15px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    z-index: 999;
+    font-size: 1.5rem;
+}
+
+.toggle-btn:hover {
+    background: #ff7043;
+}
+
+/* Main Content Styles */
+.main-content {
+    flex: 1;
+    padding: 20px;
+    margin-left: 250px;
+    transition: margin-left 0.3s ease-in-out;
+}
+
+.sidebar.collapsed+.main-content {
+    margin-left: 70px;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+    .sidebar {
+        width: 70px;
+        /* Default collapsed width on small screens */
+        justify-content: center;
+    }
+
+    .sidebar.collapsed {
+        width: 50px;
+        padding: 15px 5px;
+    }
+
+    .main-content {
+        margin-left: 70px;
+        /* Adjusted margin for small screen */
+    }
+
+    .sidebar.collapsed+.main-content {
+        margin-left: 50px;
+    }
+
+    .toggle-btn {
+        top: 15px;
+        left: 15px;
+        font-size: 1.2rem;
+        padding: 10px 12px;
+    }
+
+    .sidebar li {
+        margin: 10px 0;
+    }
+
+    .sidebar a {
+        padding: 10px 15px;
+    }
+
+    /* Icon and Text Handling */
+    .sidebar .icon {
+        font-size: 1.5rem;
+        margin-right: 15px;
+        transition: margin-right 0.3s ease, font-size 0.3s ease;
+    }
+
+    .sidebar .text {
+        opacity: 1;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    
+    .sidebar.collapsed .text {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+}

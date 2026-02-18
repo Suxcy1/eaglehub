@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification</title>
+    <link rel="stylesheet" href="/css/verification.css">
+
+    <!-- <link rel="apple-touch-icon" sizes="180x180" href="/image/favicon_io/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/image/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon_io/favicon-16x16.png">
+    <link rel="manifest" href="/image/favicon_io/site.webmanifest"> -->
+
+</head>
+
+<body>
+    <!-- <h1 id="greeting">Hello, please verify your email address to continue.</h1>
+    <p id="instruction">Click the button below to send a verification email.</p>
+    <button id="verifyButton">Verify Now</button>
+    <p id="sentMessage" class="hidden">A verification email has been sent to your registered email address.</p>
+    <p id="countdownMessage" class="hidden">If you did not receive the email, click the button above after the countdown completes.</p>
+    <p id="countdown" class="hidden">Countdown: <span id="timer">60</span> seconds</p> -->
+
+
+    <div class="container">
+        <h1 id="greeting">Hello, Welcome!</h1>
+        <p id="instruction">Please verify your email address to continue.</p>
+        <button id="verifyButton">Verify Now</button>
+        <p id="sentMessage" class="hidden">A verification email has been sent to your registered email.</p>
+        <div id="countdown" class="hidden">
+            <p id="countdownMessage">You need to wait for <span id="timer">60</span> seconds before proceeding.</p>
+        </div>
+        <p id="refreshMessage" class="hidden">If you don't see the verification email, you can try again after the
+            countdown.</p>
+    </div>
+
+    <div id="progress-dialog" class="progress-dialog">
+        <div class="progress-content">
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.8/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.8/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.8/firebase-database-compat.js"></script>
+
+    <script src="/javaScipt/firebase.js"></script>
+    <script src="/javaScipt/verification.js"></script> <!-- Add JavaScript logic here -->
+</body>
+
+</html>

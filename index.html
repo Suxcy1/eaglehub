@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eagles hub</title>
+    <link rel="stylesheet" href="/css/index.css">
+
+</head>
+
+<body>
+
+
+    <!-- Header Section -->
+    <header class="header">
+        <div class="logo">Eagles hub</div>
+        <!-- <input type="text" class="search-bar" placeholder="Search for products..."> -->
+        <button id="search" class="-btn">Search</button>
+    </header>
+
+
+    <!-- Navigation Menu -->
+    <nav class="nav">
+        <ul>
+            <li>Residential</li>
+            <li>Commercial</li>
+            <li>Land</li>
+            <li>Special Purpose</li>
+            
+        </ul>
+    </nav>
+    <!-- Announcement Banner -->
+    <div class="announcement">
+        <p>🔥 Welcome to our store! Get amazing deals every day! 🔥</p>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Personalized Recommendations -->
+        <section class="recommendations-section">
+            <h2>Recommended for You</h2>
+            <div id="recommendations" class="product-grid"></div>
+        </section>
+
+        <!-- Featured Deals -->
+        <section class="best-search-section">
+            <h1>Top search</h1>
+            <div id="best-search" class="product-grid"></div>
+        </section>
+
+        <!-- Personalized Recommendations -->
+        <section class="new-list-section">
+            <h2>New Listing</h2>
+            <div id="new-list" class="product-grid"></div>
+        </section>
+
+        <!-- Personalized Recommendations -->
+        <section class="more-section">
+            <h2>More</h2>
+            <div id="more" class="more-grid"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Eagles hub. All rights reserved.</p>
+    </footer>
+</body>
+<!-- Firebase SDK  firebase deploy --only hosting:eagleshub -->
+<script src="https://www.gstatic.com/firebasejs/9.6.8/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.8/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.8/firebase-database-compat.js"></script>
+
+<script src="/javaScipt/firebase.js" defer></script>
+<script src="/javaScipt/index.js" defer></script>
+
+</html>
