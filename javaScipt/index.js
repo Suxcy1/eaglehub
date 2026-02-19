@@ -1,7 +1,7 @@
 const database = firebase.database();
 const auth = firebase.auth();
 
-//firebase deploy --only hosting:eagleshub
+
 let houses = [];
 let conversion;
 
@@ -307,12 +307,16 @@ const fetchAllProduct = () => {
         const now = Date.now();
 
         // Check if ads type is webSite
-        const isWebAd = house.subscription?.siteAds?.types === "webSite";
+        const isWebAd = house.subscription?.adsCampaigns.website.type === "webSite";
+        // const isWebAd = house.subscription?.siteAds?.types === "webSite";
+        console.log(house.subscription?.adsCampaigns.website);
+        
         console.log(isWebAd);
 
 
         // Get expiration timestamp (default to 0 if missing)
-        const expireTime = house.subscription?.siteAds?.expire || 0;
+        // const expireTime = house.subscription?.siteAds?.expire || 0;
+        const expireTime = house.subscription?.adsCampaigns?.website?.endTime || 0;
 
         // Check if ad is still valid (current time before expiration)
         const isNotExpired = now < expireTime;
