@@ -4,31 +4,11 @@ const auth = firebase.auth();
 
 let houses = [];
 let conversion;
+let userId;
 
 let newlyListedHouses;
 let total_rating = 0,
     rating_base_on_star = 0;
-
-// Initial star count object
-// let starCount = [
-//     { star: 5, count: 0 },
-//     { star: 4, count: 0 },
-//     { star: 3, count: 0 },
-//     { star: 2, count: 0 },
-//     { star: 1, count: 0 }
-// ];
-
-
-// const now = new Date(); // Current date and time
-// const twoMonthsAgo = new Date(now); // Create a copy to avoid mutating the original date
-// twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2); // Subtract 2 months
-
-// const nowMs = now.getTime(); // Current time in milliseconds since epoch
-// const twoMonthsAgoMs = twoMonthsAgo.getTime(); // Time two months ago in milliseconds since epoch
-
-// console.log('Now:', nowMs);
-// console.log('Two months ago:', twoMonthsAgoMs);
-
 
 let rating;
 
@@ -48,6 +28,64 @@ Object.freeze(SUBSCRIPTION_TYPES);
 const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 
 
+
+//import { getDatabase, ref, get } from "firebase/database";
+
+
+firebase.auth().onAuthStateChanged((async user => {
+    if (user) {
+        userId = user
+
+        if (user && !user.emailVerified) {
+            // User is signed in but not verified
+            verifyButton.classList.remove('hidden');
+        } else if (user && user.emailVerified) {
+            // User is verified, redirect to index.html
+            // window.location.href = "index.html";
+        } else {
+            // No user is signed in
+            // window.location.href = "register.html"; // Redirect to registration if not signed in
+        }
+
+    } else {
+        alert("no user login ")
+    }
+}));
+/**
+ * Fetches the user's past search terms from Firebase Realtime Database
+ * Path: Users/{userId}/search
+ */
+async function getUserSearchHistory(userId) {
+    if (!userId) return [];
+
+
+    //const searchRef = ref(db, `Users/NGN/${userId}/search`);
+
+    const searchRef = await database.ref(`Users/NGN/${userId.uid}/search`).once('value');
+    try {
+        // console.log(userId.uid);
+
+        //const snapshot = await get(searchRef);
+        const snapshot = searchRef.val();
+        
+
+        // if (!snapshot) {
+        //     console.error("Snapshot is null");
+        //     return;
+        // }
+
+        if (snapshot) {
+            const data = snapshot.val();
+            // If search node is an object, convert values/keys to an array of strings
+            // Adjust this mapping depending on how your search nodes are structured
+            return typeof data === 'object' ? Object.values(data) : [data];
+        }
+        return [];
+    } catch (error) {
+        console.error("Error fetching search history:", error);
+        return [];
+    }
+}
 // Function to fetch products
 const fetchShowMoreProducts = () => {
     console.log("loading");
@@ -129,28 +167,28 @@ const fetchShowMoreProducts = () => {
 async function fetchSubscribedUserProducts() {
 
     // Fetch all subscription entries
-    const subscriptionSnapshot = await database.ref('Subscription').once('value');
+    const subscriptionSnapshot = await database.ref('Subscrption').once('value');
     // const subscriptionSnapshot = await database.ref('Properties').once('value');
     const subscriptions = subscriptionSnapshot.val() || {};
+    // zxy6FHMSYpfvXMmcmg7LEpnH3Hf1
 
-
-    console.log(subscriptions);
+    // console.log(subscriptions);
     let recentProducts = []
 
 
     // Extract unique user IDs using Set to avoid duplicates
     const userIds = new Set(
         Object.values(subscriptions)
-            .filter(sub => sub.users)
-            .map(sub => sub.users)
+            .filter(sub => sub.userId)
+            .map(sub => sub.userId)
     );
 
-    console.log(userIds);
+    // console.log(userIds);
 
 
     // Fetch products for each subscribed user
     const productPromises = Array.from(userIds).map(async userId => {
-        const userProductsRef = database.ref(`Properties/${userId}`);
+        const userProductsRef = database.ref(`Properties/NGN/${userId}`);
         const productsSnapshot = await userProductsRef.once('value');
         return { userId, products: productsSnapshot.val() };
     });
@@ -222,8 +260,6 @@ function updateStarCount(starCount, starRating) {
     if (starIndex !== -1) {
         starCount[starIndex].count += 1;
     }
-
-
 }
 
 function filterRecentProducts(products) {
@@ -294,36 +330,101 @@ const filterHousesByPlan = (houses, subscriptionType) =>
 
 const shuffleArray = (array) => array.sort(() => Math.random() - 0.5);
 
+
+/**
+ * Filters and prioritizes houses based on active web campaigns and user search history relevance.
+ */
+function getRecommendedAndPrioritizedHouses(activeHouses, searchHistory) {
+    const now = Date.now();
+
+    // 1. First, apply your base ad subscription filter
+    const basicFilteredHouses = activeHouses.filter(house => {
+        // Safe optional chaining fixed here 👇
+
+        const isWebAd = house?.subscription?.adsCampaigns?.website?.type == "website";
+        const expireTime = house.subscription?.adsCampaigns?.website?.endTime || 0;
+        const isNotExpired = now < expireTime;
+
+        return isWebAd && isNotExpired;
+    });
+
+    
+    // 2. If search history is empty, return all valid web ads as-is
+    if (!searchHistory || searchHistory.length === 0) {
+        return basicFilteredHouses;
+    }
+
+    // 3. Score, filter, and sort based on the classification nodes
+    const rankedHouses = basicFilteredHouses
+        .map(house => {
+            let matchCount = 0;
+            const classification = house.classification || {};
+
+            // Extract the strings to compare (lowercased for case-insensitive matching)
+            const catType = (classification.categoryType || "").toLowerCase();
+            const subCat = (classification.subCategory || "").toLowerCase();
+            const mainCat = (classification.mainCategory || "").toLowerCase();
+
+            // Convert search history items to lowercase for accurate matching
+            const historyTerms = searchHistory.map(term => String(term).toLowerCase());
+
+            // Check how many of the 3 nodes match any items in the search history
+            if (historyTerms.some(term => catType.includes(term) || term.includes(catType))) matchCount++;
+            if (historyTerms.some(term => subCat.includes(term) || term.includes(subCat))) matchCount++;
+            if (historyTerms.some(term => mainCat.includes(term) || term.includes(mainCat))) matchCount++;
+
+            // Return the house decorated with its match score
+            return { house, matchCount };
+        })
+        // Those that did not match at all (score 0) should not be displayed
+        .filter(item => item.matchCount > 0)
+        // Sort descending: 3 matches first, then 2 matches, then 1 match
+        .sort((a, b) => b.matchCount - a.matchCount)
+        // Strip away the score wrapper, returning just the clean house objects
+        .map(item => item.house);
+
+    return rankedHouses;
+}
 // Main function
-const fetchAllProduct = () => {
+const fetchAllProduct = async () => {
 
     // Filter recommended houses
     const activeHouses = filterHousesByPlan(houses, SUBSCRIPTION_TYPES.ACTIVE);
     newlyListedHouses = filterRecentProducts(activeHouses);
-
+    
     const recentArray = Object.values(newlyListedHouses);     // convert to array
 
-    const recommendGroup = activeHouses.filter(house => {
-        const now = Date.now();
-
-        // Check if ads type is webSite
-        const isWebAd = house.subscription?.adsCampaigns.website.type === "webSite";
-        // const isWebAd = house.subscription?.siteAds?.types === "webSite";
-        console.log(house.subscription?.adsCampaigns.website);
+    // const recommendedGroups = activeHouses.filter(house => {
+    //     const now = Date.now();
+    //     console.log("hello, still working");
         
-        console.log(isWebAd);
+
+    //     // Check if ads type is webSite
+    //     const isWebAd = house.subscription?.adsCampaigns?.website?.type === "webSite";
+    //     // const isWebAd = house.subscription?.siteAds?.types === "webSite";
+    //     console.log(house.subscription?.adsCampaigns);
+
+    //     console.log(isWebAd);
 
 
-        // Get expiration timestamp (default to 0 if missing)
-        // const expireTime = house.subscription?.siteAds?.expire || 0;
-        const expireTime = house.subscription?.adsCampaigns?.website?.endTime || 0;
+    //     // Get expiration timestamp (default to 0 if missing)
+    //     // const expireTime = house.subscription?.siteAds?.expire || 0;
+    //     const expireTime = house.subscription?.adsCampaigns?.website?.endTime || 0;
 
-        // Check if ad is still valid (current time before expiration)
-        const isNotExpired = now < expireTime;
+    //     // Check if ad is still valid (current time before expiration)
+    //     const isNotExpired = now < expireTime;
 
-        // Return true only if both conditions are met
-        return isWebAd && isNotExpired;
-    });
+    //     // Return true only if both conditions are met
+    //     return isWebAd && isNotExpired;
+    // });
+
+    // 1. Get the search history using your reusable function
+    const userSearches = await getUserSearchHistory(userId);
+
+    // 2. Filter and rank the groups
+    const recommendGroup = getRecommendedAndPrioritizedHouses(activeHouses, userSearches);
+
+    // console.log("Final prioritized recommendation list:", recommendGroup);
 
     // Safely get recommendGroup IDs
     const recommendGroupIds = new Set(
@@ -342,6 +443,7 @@ const fetchAllProduct = () => {
         }))
         .sort((a, b) => (b.totalValue || 0) - (a.totalValue || 0))
         .slice(0, 20);
+
 
     // Display groups (replace these with your actual UI rendering logic)
     ShowRecommendation(recommendGroup);
@@ -487,7 +589,8 @@ function handleProductNavigation(productId, userId) {
 
     // Navigate to product page
     // window.location.href = `detail.html/products/${encodeURIComponent(productId)}`;
-    window.location.href = `details.html?products=${encodeURIComponent(productId)}&userId=${encodeURIComponent(userId)}`;
+    // window.location.href = `detailAi.html?products=${encodeURIComponent(productId)}&userId=${encodeURIComponent(userId)}`;
+    window.location.href = `display.html?products=${encodeURIComponent(productId)}&userId=${encodeURIComponent(userId)}`;
 
     // Optional: Track analytics
     trackProductClick(productId);
@@ -899,3 +1002,195 @@ function ShowMore(finalRecommendGroup) {
         window.location.href = `search.html`;
     });
 }
+
+
+// ---------- UI helpers ----------
+function setButtonLoading(btn, isLoading) {
+    if (!btn) return;
+    if (isLoading) { btn.classList.add('loading'); btn.disabled = true; }
+    else { btn.classList.remove('loading'); btn.disabled = false; }
+}
+function showError(msg) {
+    let el = document.getElementById('authError');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'authError';
+        el.style.marginTop = '0.75rem';
+        el.style.color = 'crimson';
+        el.style.fontWeight = '600';
+        document.querySelector('.auth-content').appendChild(el);
+    }
+    el.textContent = msg;
+}
+
+function clearError() {
+    const el = document.getElementById('authError');
+    if (el) el.textContent = '';
+}
+
+function validateEmailPass(email, password) {
+    if (!email || !password) return 'Please enter email and password.';
+    if (password.length < 6) return 'Password must be at least 6 characters.';
+    // basic email format check
+    const re = /^\S+@\S+\.\S+$/;
+    if (!re.test(email)) return 'Please enter a valid email address.';
+    return null;
+}
+
+// ---------- Auth functions ----------
+async function emailRegister() {
+    clearError();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const btn = document.querySelector('#registerForm button');
+
+    const err = validateEmailPass(email, password);
+    if (err) { showError(err); return; }
+
+    setButtonLoading(btn, true);
+    try {
+        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+        await userCredential.user.sendEmailVerification();
+
+        const user = userCredential.user;              // fixed 'const'
+        const userId = user.uid;
+        // const notifRef = database.ref(`Users/NGN/${userId}/notifications`).push();
+        // await notifRef.set({
+        //     content: welcome,
+        //     timestamp: firebase.database.ServerValue.TIMESTAMP,
+        //     status: 'new'
+        // });
+
+        // await getClientIp();
+        // UserAgent = getUserAgent();
+        // console.log(UserAgent);
+        // console.log(ClientIp);
+
+        // const FB_FBP = getFbp();
+        // // const FB_FBC = getFbc();
+        // const FB_FBC = getSavedFbc()
+        // console.log(FB_FBP);
+        // console.log(FB_FBC);
+
+
+        // await trackEvent("CompleteRegistration", {
+        //     email: email,
+        //     action_type: 'subscribe',
+        //     clientIpAddress: ClientIp,
+        //     clientUserAgent: UserAgent,
+        //     fbp: FB_FBP,
+        //     fbc: FB_FBC
+        // });
+        //  await auth.signOut();
+        // window.location.href = 'emailVerification.html';
+        window.location.href = 'emailVerification.html';
+    } catch (error) {
+        showError(error.message);
+    } finally {
+        setButtonLoading(btn, false);
+    }
+}
+
+async function emailLogin() {
+    clearError();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const btn = document.querySelector('#loginForm button');
+
+    const err = validateEmailPass(email, password);
+    if (err) { showError(err); return; }
+
+    setButtonLoading(btn, true);
+    try {
+        const userCredential = await auth.signInWithEmailAndPassword(email, password);
+        if (!userCredential.user.emailVerified) {
+            window.location.href = 'emailVerification.html';
+        } else {
+         window.location.href = 'index.html';
+        }
+    } catch (error) {
+        showError(error.message);
+    } finally {
+        setButtonLoading(btn, false);
+    }
+}
+
+async function signInWithGoogle() {
+    clearError();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try {
+        //const result = await auth.signInWithPopup(provider);
+        const result = await auth.signInWithPopup(provider);
+        // const user = result.user;          // FirebaseUser object
+        // const userId = user.uid;           // this is the UID
+        // const notifRef = db.ref(`Users/NGN/${userId}/notifications`).push();
+        // await notifRef.set({
+        //     content: welcome,
+        //     timestamp: firebase.database.ServerValue.TIMESTAMP,
+        //     status: 'new'
+        // });
+
+        // await getClientIp();
+        // UserAgent = getUserAgent();
+        // console.log(UserAgent);
+        // console.log(ClientIp);
+
+        // const FB_FBP = getFbp();
+        // // const FB_FBC = getFbc();
+        // const FB_FBC = getSavedFbc()
+        // console.log(FB_FBP);
+        // console.log(FB_FBC);
+
+
+        // await trackEvent("CompleteRegistration", {
+        //     email: email,
+        //     action_type: 'subscribe',
+        //     clientIpAddress: ClientIp,
+        //     clientUserAgent: UserAgent,
+        //     fbp: FB_FBP,
+        //     fbc: FB_FBC
+        // });
+
+        window.location.href = 'index.html';
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+function showPasswordReset() {
+    const email = prompt('Please enter your email address:');
+    if (!email) return;
+    auth.sendPasswordResetEmail(email)
+        .then(() => alert('Password reset email sent! Check your inbox.'))
+        .catch(error => showError(error.message));
+}
+
+// ---------- Modal & tabs ----------
+function showAuthModal(formType) {
+    const modal = document.getElementById('authModal');
+    modal.style.display = 'block';
+    modal.setAttribute('aria-hidden', 'false');
+    switchAuthTab(formType || 'register');
+}
+function hideAuthModal() {
+    const modal = document.getElementById('authModal');
+    modal.style.display = 'none';
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+function switchAuthTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.auth-form').forEach(f => f.style.display = 'none');
+    const form = document.getElementById(tab + 'Form');
+    if (form) form.style.display = 'block';
+    const target = Array.from(document.querySelectorAll('.auth-tab'))
+        .find(el => el.textContent.trim().toLowerCase() === tab.toLowerCase());
+    if (target) target.classList.add('active');
+}
+
+window.addEventListener('click', (event) => {
+    if (event.target === document.getElementById('authModal')) hideAuthModal();
+});
+
+// Close on Escape
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideAuthModal(); });

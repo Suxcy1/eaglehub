@@ -3,7 +3,8 @@ const database = firebase.database();
 const auth = firebase.auth();
 
 let userId;
-const propertyId = new URLSearchParams(window.location.search).get('products');
+let users;
+const propertyId = new URLSearchParams(window.location.search).get('propertyId');
 const sellerId = new URLSearchParams(window.location.search).get('userId');
 const modal = document.getElementById('ratingModal');
 // const closemodel = document.getElementById('close-btn');
@@ -62,8 +63,67 @@ firebase.auth().onAuthStateChanged(user => {
     }
 });
 
+
+// Run this function IMMEDIATELY after your Firebase loop finishes injecting images into #mainSlider
+function initializePremiumGallery() {
+    const mainSlider = document.getElementById('mainSlider');
+    const thumbnailTrack = document.getElementById('thumbnailTrack');
+    const mainImages = mainSlider.getElementsByTagName('img');
+
+    // Clear out any old thumbnails
+    thumbnailTrack.innerHTML = '';
+
+    if (mainImages.length === 0) return;
+
+    // 1. Automatically generate thumbnails based on the images Firebase loaded
+    Array.from(mainImages).forEach((img, index) => {
+        const thumb = document.createElement('img');
+        thumb.src = img.src;
+        thumb.classList.add('thumb-item');
+        if (index === 0) thumb.classList.add('active'); // Highlight first image
+
+        // Click thumbnail to slide main view smoothly
+        thumb.addEventListener('click', () => {
+            mainSlider.scrollTo({
+                left: mainSlider.clientWidth * index,
+                behavior: 'smooth'
+            });
+            updateActiveThumbnail(index);
+        });
+
+        thumbnailTrack.appendChild(thumb);
+    });
+
+    // 2. Synchronization: If user manually swipes the big image, update the active thumbnail highlights
+    mainSlider.addEventListener('scroll', () => {
+        const index = Math.round(mainSlider.scrollLeft / mainSlider.clientWidth);
+        updateActiveThumbnail(index);
+    });
+
+    function updateActiveThumbnail(activeIndex) {
+        const thumbs = thumbnailTrack.getElementsByClassName('thumb-item');
+        Array.from(thumbs).forEach((thumb, idx) => {
+            if (idx === activeIndex) {
+                thumb.classList.add('active');
+                // Auto scroll the thumbnail bar if thumbnails overflow off-screen
+                thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            } else {
+                thumb.classList.remove('active');
+            }
+        });
+    }
+}
+
+// EXAMPLE INTEGRATION UTILITY:
+// Inside your details.js file where you listen to Firebase data, simply trigger it like this:
+// database.ref('properties/' + id).on('value', (snapshot) => {
+//     ... your code that appends <img> to mainSlider ...
+//     initializePremiumGallery(); 
+// });
+
 // Image Loading Functions
 function loadMainImages(images) {
+
     const slider = document.getElementById('mainSlider');
     slider.innerHTML = images.map(img => `
         <img src="${img}" alt="Property image" class="slider-image">
@@ -71,6 +131,8 @@ function loadMainImages(images) {
 }
 
 function loadDecImages(images) {
+    console.log(images);
+
     const gallery = document.getElementById('decImages');
     gallery.innerHTML = images.map(img => `
         <img src="${img}" alt="Property detail" class="gallery-image">
@@ -79,8 +141,8 @@ function loadDecImages(images) {
 
 // Click Tracking
 function trackClick() {
-    const push = database.ref(`Properties/${propertyId}/clicks/${userId}`).push().key;
-    const clickRef = database.ref(`Properties/${sellerId}/${propertyId}/conversion/clicks/${push}`);
+    const push = database.ref(`Properties/NGN/${propertyId}/clicks/${userId}`).push().key;
+    const clickRef = database.ref(`Properties/NGN/${sellerId}/${propertyId}/conversion/clicks/${push}`);
     clickRef.set(true);
 }
 
@@ -107,7 +169,7 @@ function handleRating(e) {
         propertyId: propertyId,
         timestamp: Date.now()
     }
-    const rateRef = database.ref(`Properties/${sellerId}/${propertyId}/conversion/rates`).push();
+    const rateRef = database.ref(`Properties/NGN/${sellerId}/${propertyId}/conversion/rates`).push();
     // const rateRef = database.ref(`rates/${userId}`).push();
     rateRef.set({
         rating: rating,
@@ -159,6 +221,8 @@ function handleButtonClick(event) {
     event.preventDefault();
     const action = event.currentTarget.dataset.action;
 
+    console.log("calling");
+    
     switch (action) {
         case 'book':
             // console.log('Initiating booking process...');
@@ -168,39 +232,42 @@ function handleButtonClick(event) {
 
             // booking logic
             break;
+        case 'whatsapp':
+            console.log("hello");
+            
+            alert("Whatsapp Button Pressed")
+            break;
         case 'chat':
             console.log('Opening chat window...');
             // chat logic
-            if (auth.currentUser) {
-                if (users && !users.emailVerified) {
-                    // User is signed in but not verified
-                    window.location.href = "verification.html";
-                } else if (users && users.emailVerified) {
-                    // User is verified, redirect to index.html
-                    // window.location.href = "index.html";
-                    try {
-                        modal.style.display = 'block';
-                        console.log(productData.seller_uid);
-                        document.getElementById('addingTocart').textContent = "Add To Cart"
-                        selectedType = "Add To Cart"
 
-                        displayProductDetails(0)
-                        loadProductGrid();
-                    } catch (error) {
-                        alert('Error adding to cart:', error);
+            firebase.auth().onAuthStateChanged(user => {
+                if (user) {
+                    if (user && !user.emailVerified) {
+                        console.log("hell 2");
+
+                        // User is signed in but not verified
+                        window.location.href = "verification.html";
+                    } else if (user && user.emailVerified) {
+                        // User is verified, redirect to index.html
+                        window.location.href = "index.html";
+                        
+                    } else {
+                        // No user is signed in
+                        alert("Hello, Please Login First")
+                        window.location.href = "index.html"; // Redirect to registration if not signed in
+                        // document.getElementById('loginPrompt').style.display = 'block';
                     }
                 } else {
-                    // No user is signed in
-                    // window.location.href = "register.html"; // Redirect to registration if not signed in
-                    document.getElementById('loginPrompt').style.display = 'block';
+                    alert("Hello, Please Login First")
+                    window.location.href = "index.html";
+                    // document.getElementById('loginPrompt').style.display = 'block';
                 }
-
-
-            } else {
-                document.getElementById('loginPrompt').style.display = 'block';
-            }
+            });
             break;
         case 'profile':
+            // window.location.href = "sellerProfile.html";
+            window.location.href = `sellerProfile.html?propertyId=${encodeURIComponent(propertyId)}&sellerId=${encodeURIComponent(sellerId)}`;
             console.log('Loading seller profile...');
             // profile logic
             break;
@@ -227,7 +294,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // Similar Listings
 async function loadSimilarItems(searchTerm) {
 
-
     // Fetch all subscription entries
     const subscriptionSnapshot = await database.ref('Subscription').once('value');
     const subscriptions = subscriptionSnapshot.val() || {};
@@ -246,7 +312,7 @@ async function loadSimilarItems(searchTerm) {
     // -OO8Q0XACAGKsZ7SPgh5
     // Fetch products for each subscribed user
     const productPromises = Array.from(userIds).map(async userId => {
-        const userProductsRef = database.ref(`Properties/${userId}`);
+        const userProductsRef = database.ref(`Properties/NGN/${userId}`);
         const productsSnapshot = await userProductsRef.once('value');
         return { userId, products: productsSnapshot.val() };
     });
@@ -283,11 +349,11 @@ function migrateUserData(oldId, newId) {
     const updates = {};
 
     // Migrate clicks
-    database.ref(`Properties/${propertyId}/clicks/${oldId}`).once('value')
+    database.ref(`Properties/NGN/${propertyId}/clicks/${oldId}`).once('value')
         .then(snap => {
             if (snap.exists()) {
-                updates[`Properties/${propertyId}/clicks/${newId}`] = true;
-                updates[`Properties/${propertyId}/clicks/${oldId}`] = null;
+                updates[`Properties/NGN/${propertyId}/clicks/${newId}`] = true;
+                updates[`Properties/NGN/${propertyId}/clicks/${oldId}`] = null;
             }
         });
 
@@ -359,7 +425,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     }
 
-    const propertyRef = database.ref(`Properties/${sellerId}/${propertyId}`);
+    const propertyRef = database.ref(`Properties/NGN/${sellerId}/${propertyId}`);
     propertyRef.once('value').then(snapshot => {
         const data = snapshot.val();
 
@@ -371,17 +437,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         const category = `${data.classification.mainCategory}, ${data.classification.subCategory}, 
         ${data.classification.CategoryType}`;
 
-        // console.log(data);
-
         const getCreatedDtate = data.meta.createdAt;
         const createDates = formatDate(getCreatedDtate)
 
         const getLastUpDate = data.meta.updatedAt;
         const LastUpDate = formatDate(getLastUpDate)
-
-
-        console.log(data);
-
 
         let starCount = [
             { star: 5, count: 0 },
@@ -425,14 +485,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 : '0.0';
         }
 
-        console.log(clicksCount);
-        console.log(averageRating);
-        console.log();
-
-
-
-
-
         // Update UI
         // document.getElementById('propertyTitle').textContent = data.details.title;
         document.getElementById('propertyDescription').textContent = data.details.description;
@@ -461,14 +513,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Set title
         document.getElementById('seller').textContent = "By " + data.meta.userId;
 
-
         // Load Images
-        loadMainImages(data.media.mainImageUrl);
-        loadDecImages(data.media.decImage);
+
+        const images = [];
+        if (data.media) {
+            if (Array.isArray(data.media.mainImageUrl)) {
+                images.push(...data.media.mainImageUrl);
+            }
+            if (Array.isArray(data.media.descImagesUrls)) {
+                images.push(...data.media.descImagesUrls);
+            }
+        }
+
+        loadMainImages(images);
+        initializePremiumGallery()
+        //loadDecImages(data.media.descImagesUrls);
+        // loadMainImages(data.media.descImagesUrls);
 
         // Set search term
         currentSearchTerm = data.classification.subCategory;
-        loadSimilarItems(currentSearchTerm);
+        //loadSimilarItems(currentSearchTerm);
     });
 
     // Show rating modal after 30s

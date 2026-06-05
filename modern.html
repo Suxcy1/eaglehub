@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Rentals | Premium Properties</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/modern.css">
+</head>
+<body>
+
+<main class="container">
+    <section class="gallery-container">
+        <div class="main-slider" id="mainSlider"></div>
+        <div class="thumbnail-slider" id="thumbnailTrack"></div>
+    </section>
+
+    <section class="property-header">
+        <div class="header-main-split">
+            <div>
+                <h1 class="property-title" id="propertyTitle"></h1>
+                <div class="property-badges-row">
+                    <span class="badge badge-category" id="propertyCategory"></span>
+                    <span class="badge badge-availability" id="propertyAvailability"></span>
+                    <span class="badge badge-condition" id="propertyCondition"></span>
+                </div>
+            </div>
+            <div class="price-box">
+                <div class="price-container">
+                    <span class="price" id="propertyPrice"></span>
+                    <span class="price-period">/month</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="meta-info-grid">
+            <div class="address" id="propertyAddress">
+                <i class="fas fa-map-marker-alt"></i>
+                <span class="address-text"></span>
+            </div>
+            
+            <div class="Reviews-container">
+                <span class="reviews-title">Customer Reviews</span>
+                <span class="reviews" id="propertyRating"></span>
+            </div>
+        </div>
+
+        <div class="timeline-meta">
+            <div class="meta-item"><i class="far fa-calendar-alt"></i> <span id="created">Created Date</span></div>
+            <div class="meta-item"><i class="far fa-clock"></i> <span id="LastUpdate">Last Update</span></div>
+            <div class="meta-item"><i class="far fa-user"></i> <span id="seller"></span></div>
+        </div>
+    </section>
+
+    <section class="action-buttons">
+        <button class="btn btn-book" data-action="book">
+            <i class="fas fa-calendar-check"></i>
+            <span>Book Now</span>
+        </button>
+        <button class="btn btn-chat" data-action="chat">
+            <i class="fas fa-comments"></i>
+            <span>Chat with Seller</span>
+        </button>
+        <a href="#" class="btn btn-whatsapp" id="whatsappAction" target="_blank">
+            <i class="fab fa-whatsapp"></i>
+            <span>WhatsApp</span>
+        </a>
+        <button class="btn btn-profile" data-action="profile">
+            <i class="fas fa-user-tie"></i>
+            <span>Seller Profile</span>
+        </button>
+    </section>
+
+    <section class="property-details">
+        <h2>About This Property</h2>
+        <p id="propertyDescription"></p>
+        <div class="description-gallery" id="decImages"></div>
+    </section>
+
+    <section class="similar-properties">
+        <h2>Similar Listings</h2>
+        <div class="similar-listings" id="similarItems"></div>
+    </section>
+
+    <div id="ratingModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" data-action="close">&times;</button>
+            <h3>Rate Your Experience</h3>
+            <p class="rating-text">How would you rate your interaction with this seller?</p>
+            <div class="stars-container"></div>
+            <p class="rating-subtext">Your feedback helps us maintain quality standards</p>
+        </div>
+    </div>
+
+    <div id="loginPrompt" style="display: none;">
+        <p>Please log in to add items to your cart.</p>
+        <button id="loginButton">Log In</button>
+    </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="javaScipt/firebase.js"></script>
+<script src="javaScipt/details.js"></script>
+</body>
+</html>

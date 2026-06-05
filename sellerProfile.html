@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storefront Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.8/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.8/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.8/firebase-database-compat.js"></script>
+
+    <script src="javaScipt/firebase.js" defer></script>
+</head>
+
+<body class="bg-gray-50 text-gray-900 antialiased">
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+
+                <div class="flex items-center gap-4">
+                    <img id="sellerProfileImg"
+                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                        alt="Seller Profile"
+                        class="w-16 h-16 rounded-full object-cover border-2 border-indigo-600 shadow-sm hidden">
+                    <div id="sellerAvatarFallback"
+                        class="w-16 h-16 bg-indigo-50 text-indigo-600 font-bold text-xl rounded-full flex items-center justify-center border border-indigo-100 uppercase">
+                        --
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 id="storeName" class="text-xl font-bold text-gray-900">Loading Store...</h1>
+                            <span id="storeBadge"
+                                class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-gray-100 text-gray-500">Checking</span>
+                        </div>
+                        <p id="sellerAccountType"
+                            class="text-xs text-gray-400 uppercase tracking-wide font-medium mt-0.5">---</p>
+                    </div>
+                </div>
+
+                <div
+                    class="grid grid-cols-3 gap-2 sm:gap-6 bg-gray-50 p-4 rounded-xl border border-gray-100 w-full md:w-auto text-center">
+                    <div>
+                        <span class="block text-[11px] font-medium uppercase tracking-wider text-gray-400">Total
+                            Views</span>
+                        <span id="globalClicks" class="text-lg font-bold text-gray-900">0</span>
+                    </div>
+                    <div class="border-x border-gray-200 px-2 sm:px-6">
+                        <span class="block text-[11px] font-medium uppercase tracking-wider text-gray-400">Store
+                            Rating</span>
+                        <div class="flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-star text-amber-400 text-sm"></i>
+                            <span id="globalAvgRating" class="text-lg font-bold text-gray-900">0.0</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-medium uppercase tracking-wider text-gray-400">Total
+                            Items</span>
+                        <span id="globalItemsCount" class="text-lg font-bold text-gray-900">0</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-store text-gray-400 text-sm"></i> All Products
+        </h2>
+
+        <div id="propertiesGrid" class="grid grid-cols-2 md:grid-cols-3 gap-4 lg:gap-6">
+            <div class="col-span-full flex flex-col items-center justify-center py-20 text-gray-400">
+                <i class="fa-solid fa-spinner fa-spin text-2xl text-indigo-600 mb-2"></i>
+                <p class="text-sm">Loading storefront catalog...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+
+        // Wait for the HTML to be fully loaded before touching the DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            // Extract seller ID from URL parameters securely
+            function getSellerIdFromURL() {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('sellerId');
+            }
+
+            let globalStarCount = [
+                { star: 5, count: 0 },
+                { star: 4, count: 0 },
+                { star: 3, count: 0 },
+                { star: 2, count: 0 },
+                { star: 1, count: 0 }
+            ];
+
+            let globalTotal_rating = 0;
+            let globalRating_base_on_star = 0;
+            let globalAverageRating = '0.0';
+
+            // Helper function to update the star count
+            function globalUpdateStarCount(starCount, starRating) {
+                // Find the matching star in the starCount array and update its count
+                const rate = Number(starRating);
+                // console.log(starCount);
+
+                const starIndex = starCount.findIndex(starObj => starObj.star === rate);
+                if (starIndex !== -1) {
+                    globalStarCount[starIndex].count += 1;
+                }
+            }
+
+            async function initializeStorefront() {
+                const sellerId = getSellerIdFromURL();
+                if (!sellerId) {
+                    document.getElementById('storeName').innerText = "Store ID Missing";
+                    document.getElementById('propertiesGrid').innerHTML = `<div class="col-span-full text-center py-12 text-sm text-red-500">No seller ID found in URL parameters.</div>`;
+                    return;
+                }
+
+                try {
+                    // FETCH 1: Seller Details from Users/sellerId/
+                    const userSnapshot = await firebase.database().ref(`Users/NGN/${sellerId}`).once('value');
+                    const userData = userSnapshot.val();
+
+                    if (userData) {
+                        const displayName = userData.company?.displayName || `${userData.details?.firstName || ''} ${userData.details?.lastName || ''}`.trim();
+                        document.getElementById('storeName').innerText = displayName || "Premium Store";
+                        document.getElementById('sellerAccountType').innerText = userData.meta?.accountType || "Agent";
+
+                        // Profile Image configuration handler
+                        const profileImgUrl = userData.media?.profileImage;
+                        if (profileImgUrl) {
+                            const imgEl = document.getElementById('sellerProfileImg');
+                            imgEl.src = profileImgUrl;
+                            imgEl.classList.remove('hidden');
+                            document.getElementById('sellerAvatarFallback').classList.add('hidden');
+                        } else {
+                            document.getElementById('sellerAvatarFallback').innerText = displayName ? displayName[0] : 'S';
+                        }
+
+                        // Verification Badge Style Changer
+                        const badge = document.getElementById('storeBadge');
+                        const isVerified = userData.meta?.verified === 'Verified';
+                        badge.innerText = isVerified ? "Verified Merchant" : "Standard Seller";
+                        badge.className = isVerified
+                            ? "px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-green-50 text-green-600 border border-green-100"
+                            : "px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-gray-50 text-gray-500 border border-gray-100";
+                    }
+
+                    // FETCH 2: Properties Data Block Node Tree from Properties/sellerId/
+                    const propertiesSnapshot = await firebase.database().ref(`Properties/NGN/${sellerId}`).once('value');
+                    const rawData = propertiesSnapshot.val();
+
+                    console.log(rawData);
+
+                    const grid = document.getElementById('propertiesGrid');
+                    grid.innerHTML = '';
+
+                    if (!rawData) {
+                        grid.innerHTML = `<div class="col-span-full text-center py-16 text-sm text-gray-400">This seller has no active products listed.</div>`;
+                        return;
+                    }
+
+                    // // Isolate Clicks and Rates Meta Nodes Object Arrays
+                    // const totalClicks = rawData.clicks ? Object.keys(rawData.clicks).length : 0;
+                    // const ratesNode = rawData.rates || {};
+
+
+
+                    // Filter out analytical nodes to find clear property items keys arrays exclusively
+                    const propertyKeys = Object.keys(rawData).filter(k => k !== 'clicks' && k !== 'rates');
+                    console.log(propertyKeys);
+
+                    // Update Top Analytics Display immediately before generating any item card layout markup strings
+
+                    document.getElementById('globalItemsCount').innerText = propertyKeys.length;
+
+                    if (propertyKeys.length === 0) {
+                        grid.innerHTML = `<div class="col-span-full text-center py-16 text-sm text-gray-400">No products available.</div>`;
+                        return;
+                    }
+
+                    // GLOBAL STORE-WIDE RATING AGGREGATION CALCULATIONS LOOP
+                    let totalStoreRatingsCount = 0;
+                    let storeWeightedStarsSum = 0;
+
+                    // 1. Initialize your counter outside the main loop
+                    let globalClicksCount = 0;
+
+                    // Loop property listings to render data inside the 2/3 column layout structure grid cleanly
+                    propertyKeys.forEach(key => {
+                        const product = rawData[key];
+                        console.log(product);
+                        // Isolate Clicks and Rates Meta Nodes Object Arrays
+
+                        // Process ratings if they exist
+                        if (product && product.conversion && product.conversion.rates) {
+                            if (product.conversion.rates) {
+                                Object.values(product.conversion.rates).forEach(rateObj => {
+                                    const ratingValue = Number(rateObj.rating);
+                                    if (!isNaN(ratingValue) && ratingValue >= 1 && ratingValue <= 5) {
+                                        globalUpdateStarCount(globalStarCount, ratingValue);
+                                    }
+                                });
+                            }
+                        };
+
+                        // ... inside your main storefront loop where you get the 'product' object ...
+                        if (product && product.conversion && product.conversion.clicks) {
+                            const clicks = product.conversion.clicks;
+                            console.log(clicks);
+
+                            // Add the number of click keys directly to your total
+                            globalClicksCount += Object.keys(clicks).length;
+                        }
+
+                        
+                        // Compute specific items rating distribution states variables blocks
+                        let itemStarCount = [
+                            { star: 5, count: 0 }, { star: 4, count: 0 }, { star: 3, count: 0 }, { star: 2, count: 0 }, { star: 1, count: 0 }
+                        ];
+                        let productTotalRatings = 0;
+                        let productWeightedSum = 0;
+                        let productAvgRatingValue = '0.0';
+
+                        if (product && product.conversion && product.conversion.rates) {
+                            const ratesNode = product.conversion.rates
+                            // Read rating parameters from the root node loop context
+                            Object.values(ratesNode).forEach(rateObj => {
+                                if (rateObj && rateObj.propertyId === key) {
+                                    const val = Number(rateObj.rating);
+                                    if (!isNaN(val) && val >= 1 && val <= 5) {
+                                        // Add to individual item calculations array state block context
+                                        const targetRow = itemStarCount.find(r => r.star === val);
+                                        if (targetRow) targetRow.count++;
+
+                                        // Accumulate global rating statistics
+                                        totalStoreRatingsCount++;
+                                        storeWeightedStarsSum += val;
+
+                                    }
+                                }
+
+                            });
+                        }
+
+                        // Item math execution context metrics engine
+                        itemStarCount.forEach(r => {
+                            productTotalRatings += r.count;
+                            productWeightedSum += r.count * r.star;
+                        });
+                        productAvgRatingValue = productTotalRatings > 0 ? (productWeightedSum / productTotalRatings).toFixed(1) : '0.0';
+
+                        // Setup Image Extractors fallback engine defaults
+                        let cardCoverUrl = 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=600&q=80';
+                        if (product.media?.mainImageUrl) {
+                            if (typeof product.media.mainImageUrl === 'string') cardCoverUrl = product.media.mainImageUrl;
+                            else if (typeof product.media.mainImageUrl === 'object') {
+                                cardCoverUrl = product.media.mainImageUrl["1"] || Object.values(product.media.mainImageUrl)[0];
+                            }
+                        }
+
+                        // Format regional currency numbers formatting models explicitly
+                        const priceFormatted = new Intl.NumberFormat('en-NG', {
+                            style: 'currency',
+                            currency: product.details?.currency || 'NGN',
+                            maximumFractionDigits: 0
+                        }).format(product.details?.price || 0);
+
+                        // Render E-Commerce Style Grid Card (Highly Compact Item Container Design Model)
+                        const productCardHTML = `
+                        <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col justify-between group hover:border-gray-200 transition-all">
+                            <div>
+                                <div class="relative aspect-square w-full bg-gray-100 overflow-hidden">
+                                    <img src="${cardCoverUrl}" alt="Item Cover" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                    <span class="absolute bottom-2 left-2 px-1.5 py-0.5 text-[10px] font-bold text-white uppercase rounded bg-gray-900/70 backdrop-blur-sm">
+                                        ${product.classification?.CategoryType || 'Sale'}
+                                    </span>
+                                </div>
+                                
+                                <div class="p-3">
+                                    <h3 class="text-sm font-semibold text-gray-800 line-clamp-1 mb-0.5 group-hover:text-indigo-600 transition-colors">${product.details?.title || 'Untitled Item'}</h3>
+                                    <p class="text-[11px] text-gray-400 font-medium mb-1.5"><i class="fa-solid fa-location-dot mr-0.5"></i> ${product.location?.city || 'Nigeria'}</p>
+                                    <div class="text-base font-black text-gray-900">${priceFormatted}</div>
+                                </div>
+                            </div>
+
+                            <div class="p-3 pt-0 border-t border-gray-50 flex items-center justify-between text-[11px] text-gray-400 mt-2">
+                                <div class="flex items-center gap-0.5">
+                                    <i class="fa-solid fa-star text-amber-400 text-xs"></i>
+                                    <span class="text-gray-700 font-bold">${productAvgRatingValue}</span>
+                                    <span>(${productTotalRatings})</span>
+                                </div>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-50 text-gray-500 font-medium">${product.classification?.condition || 'New'}</span>
+                            </div>
+                        </div>
+                    `;
+
+
+
+                        grid.insertAdjacentHTML('beforeend', productCardHTML);
+                    });
+
+                    // ... end of your main loop ...
+
+                    console.log(globalClicksCount);
+
+                    // Update the DOM once everything is calculated
+                    document.getElementById('globalClicks').innerText = globalClicksCount;
+
+                } catch (err) {
+                    console.error("Storefront error: ", err);
+                    document.getElementById('propertiesGrid').innerHTML = `<div class="col-span-full text-center py-12 text-sm text-gray-400">Error loading marketplace contents.</div>`;
+                }
+
+
+                // Calculate totals after processing all ratings
+                globalStarCount.forEach(rating => {
+
+                    globalTotal_rating += rating.count;
+                    globalRating_base_on_star += rating.count * rating.star;
+                });
+
+                globalAverageRating = globalTotal_rating > 0
+                    ? (globalRating_base_on_star / globalTotal_rating).toFixed(1)
+                    : '0.0';
+
+
+                document.getElementById('globalAvgRating').innerText = globalAverageRating;
+
+
+
+            }
+
+            // Initialize execution process sequence workflows once deferred scripts initialization conditions meet parameters specifications
+            window.addEventListener('DOMContentLoaded', () => {
+                // Give deferred scripts a micro-moment to unpack safely 
+                setTimeout(initializeStorefront, 50);
+            });
+
+
+
+
+        });
+    </script>
+</body>
+
+</html>

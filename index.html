@@ -12,11 +12,28 @@
 <body>
 
 
-    <!-- Header Section -->
+    <!-- Header Section
     <header class="header">
         <div class="logo">Eagles hub</div>
-        <!-- <input type="text" class="search-bar" placeholder="Search for products..."> -->
+         <input type="text" class="search-bar" placeholder="Search for products..."> 
         <button id="search" class="-btn">Search</button>
+    </header> -->
+
+    <!-- Header -->
+    <header>
+        <nav class="nav container">
+            <div class="logo" aria-label="Eagleshub home">
+                <i class="fas fa-crown" aria-hidden="true"></i>
+                <span>Engles</span>Hub
+            </div>
+            <div class="cta-buttons">
+                <button type="button" class="btn btn-outline" onclick="showAuthModal('login')"><i
+                        class="fas fa-sign-in-alt" aria-hidden="true"></i> Login</button>
+                <button type="button" class="btn btn-primary" onclick="showAuthModal('register')"><i class="fas fa-plus"
+                        aria-hidden="true"></i> Register</button>
+                <button id="search" class="-btn">Search</button>
+            </div>
+        </nav>
     </header>
 
 
@@ -27,7 +44,7 @@
             <li>Commercial</li>
             <li>Land</li>
             <li>Special Purpose</li>
-            
+
         </ul>
     </nav>
     <!-- Announcement Banner -->
@@ -62,6 +79,47 @@
             <div id="more" class="more-grid"></div>
         </section>
     </main>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="auth-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="auth-content">
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('register')" role="tab">Register</div>
+                <div class="auth-tab" onclick="switchAuthTab('login')" role="tab">Login</div>
+            </div>
+
+            <div class="google-auth" onclick="signInWithGoogle()" role="button" aria-label="Continue with Google">
+                <i class="fab fa-google" aria-hidden="true"></i> Continue with Google
+            </div>
+
+            <div style="text-align:center; margin:0.6rem 0; color:#888;">or</div>
+
+            <div id="registerForm" class="auth-form">
+                <label class="sr-only" for="regEmail">Email address</label>
+                <input aria-label="Email address" id="regEmail" class="form-input" type="email"
+                    placeholder="Email address">
+                <label class="sr-only" for="regPassword">Password</label>
+                <input aria-label="Password" id="regPassword" class="form-input" type="password"
+                    placeholder="Create password">
+                <button type="button" class="btn btn-primary" onclick="emailRegister()">Create Account</button>
+            </div>
+
+            <div id="loginForm" class="auth-form" style="display:none;">
+                <input aria-label="Email address" id="loginEmail" class="form-input" type="email"
+                    placeholder="Email address">
+                <input aria-label="Password" id="loginPassword" class="form-input" type="password"
+                    placeholder="Password">
+                <button type="button" class="btn btn-primary" onclick="emailLogin()">Login</button>
+            </div>
+
+            <div style="text-align:center; margin-top:0.75rem;">
+                <button type="button" class="forgot-password" onclick="showPasswordReset()"
+                    style="background:none;border:0;color:var(--primary-blue);cursor:pointer;font-weight:600;">Forgot
+                    Password?</button>
+            </div>
+
+        </div>
+    </div>
 
     <!-- Footer -->
     <footer class="footer">

@@ -1,0 +1,466 @@
+/* --- Modern Luxury Variable Tokens --- */
+:root {
+    --bg-main: #f8fafc;
+    --surface-card: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    
+    --accent-premium: #10b981; /* Premium Emerald for success/booking */
+    --brand-color: #6366f1;    /* Luxury Indigo accent */
+    --whatsapp-color: #25d366; /* Official WhatsApp Green */
+    --price-color: #0f172a;
+    
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --shadow-premium: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- Base Framework Reset --- */
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-main);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+}
+
+/* --- Modern Gallery Layout Implementation --- */
+.gallery-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+}
+
+.main-slider {
+    width: 100%;
+    height: 500px;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-premium);
+    background: #0F172A;
+}
+
+.main-slider::-webkit-scrollbar {
+    display: none;
+}
+
+.main-slider img {
+    scroll-snap-align: start;
+    width: 100%;
+    min-width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thumbnail-slider {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 4px 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.thumbnail-slider::-webkit-scrollbar {
+    height: 4px;
+}
+
+.thumbnail-slider::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 10px;
+}
+
+.thumb-item {
+    width: 90px;
+    height: 65px;
+    flex: 0 0 auto;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    opacity: 0.5;
+    border: 2px solid transparent;
+    transition: var(--transition);
+}
+
+.thumb-item.active, .thumb-item:hover {
+    opacity: 1;
+    border-color: var(--brand-color);
+    transform: translateY(-2px);
+}
+
+/* --- Split Header Concept --- */
+.property-header {
+    background: var(--surface-card);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-premium);
+    margin-bottom: 2rem;
+}
+
+.header-main-split {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.property-title {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 1rem 0;
+    letter-spacing: -0.02em;
+}
+
+/* --- Badges Rows --- */
+.property-badges-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.badge {
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.badge-category { background: #e0e7ff; color: #4338ca; }
+.badge-availability { background: #d1fae5; color: #065f46; }
+.badge-condition { background: #fef3c7; color: #92400e; }
+
+/* --- Price Design --- */
+.price-container {
+    background: #f1f5f9;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-md);
+    display: inline-block;
+}
+
+.price {
+    font-size: 2rem;
+    color: var(--price-color);
+    font-weight: 800;
+}
+
+.price-period {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+/* --- Meta Info Rows --- */
+.meta-info-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #f1f5f9;
+}
+
+.address {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.address i {
+    color: var(--brand-color);
+    font-size: 1.1rem;
+}
+
+.Reviews-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.reviews-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.reviews {
+    background: #fffbeb;
+    color: #b45309;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.reviews::before {
+    content: "★ ";
+    color: #f59e0b;
+}
+
+.timeline-meta {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* --- Premium Action Block --- */
+.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+}
+
+.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.btn-book { background: var(--text-primary); color: white; }
+.btn-book:hover { background: #1e293b; }
+
+.btn-chat { background: var(--brand-color); color: white; }
+.btn-chat:hover { background: #4f46e5; }
+
+.btn-whatsapp { background: var(--whatsapp-color); color: white; }
+.btn-whatsapp:hover { background: #20ba56; }
+
+.btn-profile { background: white; color: var(--text-primary); border: 1px solid #e2e8f0; }
+.btn-profile:hover { background: #f1f5f9; }
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 20px -5px rgba(15, 23, 42, 0.15);
+}
+
+/* --- Description & Details --- */
+.property-details {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-premium);
+    margin-bottom: 2rem;
+}
+
+.property-details h2, .similar-properties h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 1rem;
+    letter-spacing: -0.01em;
+}
+
+.property-details p {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    margin-bottom: 2rem;
+}
+
+.description-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.description-gallery img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+}
+
+.description-gallery img:hover {
+    transform: scale(1.02);
+}
+
+/* --- Similar Listings Minimal Grid --- */
+.similar-properties {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-premium);
+}
+
+.similar-listings {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    padding: 0.5rem 0;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+.similar-listings::-webkit-scrollbar {
+    height: 6px;
+}
+
+.similar-listings::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+/* Generated dynamically inside JS loop */
+.similar-listings > div {
+    flex: 0 0 240px;
+    background: white;
+    border-radius: var(--radius-md);
+    border: 1px solid #f1f5f9;
+    padding: 0.75rem;
+    transition: var(--transition);
+}
+
+.similar-listings > div:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-premium);
+    border-color: #e2e8f0;
+}
+
+.similar-listings img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.75rem;
+}
+
+/* --- Glassmorphic Modal Windows --- */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.modal-content {
+    background: white;
+    padding: 2.5rem 2rem;
+    border-radius: var(--radius-lg);
+    text-align: center;
+    max-width: 440px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: #f1f5f9;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.close-btn:hover { background: #e2e8f0; }
+
+.stars-container {
+    margin: 1.5rem 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.star {
+    font-size: 2.25rem;
+    color: #fbbf24;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.star:hover { transform: scale(1.15); }
+
+/* --- Sticky Bottom Login Notice --- */
+#loginPrompt {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    z-index: 999;
+}
+
+#loginPrompt p { margin: 0; font-weight: 500; font-size: 0.95rem; }
+#loginButton {
+    background: var(--text-primary);
+    color: white;
+    border: none;
+    padding: 0.5rem 1.25rem;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+#loginButton:hover { background: var(--brand-color); }
+
+/* --- Media Breakpoints --- */
+@media(max-width: 768px) {
+    .container { padding: 1.5rem 1rem; }
+    .main-slider { height: 320px; }
+    .thumb-item { width: 75px; height: 55px; }
+    .property-title { font-size: 1.75rem; }
+    .header-main-split { flex-direction: column; align-items: stretch; }
+    .price-box { text-align: left; }
+    .meta-info-grid { flex-direction: column; align-items: flex-start; gap: 1rem; }
+}

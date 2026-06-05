@@ -169,7 +169,7 @@ async function initializeChatSession() {
     if (!chatId && !isLoggedIn) {
         const alertResponse = confirm('Please login for permanent chat storage. Click OK to login or Cancel to continue temporarily.');
         if (alertResponse) {
-            window.location.href = '/login';
+            window.location.href = 'index.html';
         } else {
             alert('Chat will be stored in this browser only and deleted after 30 days.');
             chatId = generateId('chatId', 4);
@@ -773,33 +773,6 @@ class WebRTCHandler {
         document.getElementById('toggleCamera').classList.toggle('active', !this.isVideoOn);
     }
 
-    // async endCall() {
-    //     if (this.peerConnection) {
-    //         this.peerConnection.close();
-    //         this.peerConnection = null;
-    //     }
-
-    //     this.localStream.getTracks().forEach(track => track.stop());
-    //     this.stopCallTimer();
-
-    //     if (this.currentCallRef) {
-    //         await this.currentCallRef.update({
-    //             status: 'ended',
-    //             duration: Date.now() - this.callStartTime
-    //         });
-    //         this.currentCallRef.off();
-    //     }
-
-    //     if (this.localStream) {
-    //         this.localStream.getTracks().forEach(track => track.stop());
-    //         this.localStream = null;
-    //     }
-    //     this.isInitialized = false;
-    //     document.body.classList.remove('in-call');
-
-    //     this.hideCallInterface();
-    // }
-
     async endCall() {
         try {
             // Cleanup PeerConnection first
@@ -847,37 +820,6 @@ class WebRTCHandler {
         }, 1000);
     }
 
-    // Additional helper methods
-    // ... (setupAnswerListener, handleConnectionStateChange, etc.)
-
-    // Initialize call listener for incoming calls
-    // setupIncomingCallListener() {
-
-    //     const callRef = database.ref(
-    //         `Services/Messages/${chatId}/${messageId}/calls`
-    //     );
-
-
-    //     callRef.on('value', snapshot => {
-    //         const call = snapshot.val();
-
-    //         if (call.status === 'ended') webRtcHandler.endCall();
-    //         return;
-    //     });
-
-    //     callRef.on('value', async (snapshot) => {
-    //         const callData = snapshot.val();
-    //         if (!callData) return;
-    //         console.log(userId);
-
-
-    //         // Check if call is for current user
-    //         if (callData.calleeId === userId && callData.status === 'ringing') {
-    //             this.currentCallRef = database.ref(`Services/Messages/${chatId}/${messageId}/calls`);
-    //             this.showIncomingCallAlert(callData);
-    //         }
-    //     });
-    // }
 
     setupIncomingCallListener() {
         const callRef = database.ref(
@@ -992,36 +934,6 @@ document.getElementById('toggleMute').addEventListener('click', () => webRtcHand
 document.getElementById('toggleCamera').addEventListener('click', () => webRtcHandler.toggleVideo());
 document.getElementById('hangUpBtn').addEventListener('click', () => webRtcHandler.endCall());
 
-
-
-// Firebase Call Listener
-// function setupCallListener() {
-//     console.log(chatId);
-//     console.log(messageId);
-//     console.log("loading 3");
-
-
-//     const callsRef = database.ref(`Services/Messages/${chatId}/${messageId}/calls`);
-
-//     callsRef.orderByChild('status').on('child_changed', snapshot => {
-//         const call = snapshot.val();
-//         if (call.status === 'ended') webRtcHandler.endCall();
-//     });
-
-//     callsRef.orderByChild('status').equalTo('ringing').on('value', snapshot => {
-//         const call = snapshot.val();
-//         console.log("loading 2");
-
-//         if (call.calleeId === userId) {
-//             console.log("loading");
-
-//             // Show incoming call alert
-//             const alertDiv = document.getElementById('incomingCallAlert');
-//             alertDiv.style.display = 'flex';
-//             webRtcHandler.handleIncomingCall(call);
-//         }
-//     });
-// }
 
 // Update call listener
 function setupCallListener() {

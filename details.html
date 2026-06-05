@@ -6,65 +6,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Luxury Rentals | Premium Properties</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <link rel="stylesheet" href="css/details.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/detailAi.css">
 </head>
 
 <body>
-    <main class="container">
-        <!-- Main Images Slider -->
-        <section class="main-slider" id="mainSlider"></section>
 
-        <!-- Property Header
-        <section class="property-header">
-            <div class="price-badge">4,500<span>/month</span></div>
-            <h1 id="propertyTitle">Modern Luxury Apartment</h1>
-            <div class="property-meta">
-                <span class="category" id="categories"></span>
-                <span class="rating-badge"><i class="fas fa-star"></i> 4.8</span>
+    <main class="container">
+        <section class="gallery-container">
+            <div class="main-slider" id="mainSlider">
             </div>
-            <div class="address" id="propertyAddress">
-                <i class="fas fa-map-marker-alt"></i>
-                <span>123 Luxury Avenue, Manhattan, NY 10001</span>
+
+            <div class="thumbnail-slider" id="thumbnailTrack">
             </div>
         </section>
 
-        Action Buttons 
-        <section class="action-buttons">
-            <button class="btn-primary book-btn">
-                <i class="fas fa-calendar-check"></i> Book Now
-            </button>
-            <button class="btn-secondary chat-btn">
-                <i class="fas fa-comments"></i> Chat
-            </button>
-            <button class="btn-outline profile-btn">
-                <i class="fas fa-user-tie"></i> Seller Profile
-            </button>
-        </section> -->
-
-        <!-- HTML -->
         <section class="property-header">
-            <h1 class="property-title" id="propertyTitle"></h1>
-            <div class="price-container">
-                <span class="price" id="propertyPrice"></span>
-                <span class="price-period">/month</span>
+            <div class="header-main-info">
+                <h1 class="property-title" id="propertyTitle"></h1>
+
+                <div class="price-container">
+                    <span class="price" id="propertyPrice"></span>
+                    <span class="price-period">/month</span>
+                </div>
             </div>
+
             <div class="Reviews-container">
                 <h4>Customer Reviews</h4>
                 <span class="reviews" id="propertyRating"></span>
             </div>
+
             <div class="property-meta">
-                <div class="address" id="propertyAddress">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span class="address-text"></span>
+                <div class="meta-row-top">
+                    <div class="address" id="propertyAddress">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span class="address-text"></span>
+                    </div>
+
+                    <div class="badge-group">
+                        <span class="category-badge" id="propertyCategory"></span>
+                        <span class="status-badge" id="propertyStatus"></span> <span class="condition-badge"
+                            id="propertyCondition"></span>
+                    </div>
                 </div>
-                <div class="category-container">
-                    <span class="category-badge" id="propertyCategory"></span>
-                </div>
-                <div class="category-container">
-                    <span class="address" id="created">Created Date</span>
-                    <span class="address" id="LastUpdate">Last Update</span>
-                    <span class="address" id="seller"></span>
+
+                <div class="timeline-container">
+                    <span class="address"><i class="far fa-calendar-plus"></i> <span id="created">Created
+                            Date</span></span>
+                    <span class="address"><i class="far fa-edit"></i> <span id="LastUpdate">Last Update</span></span>
+                    <span class="address"><i class="far fa-user"></i> <span id="seller"></span></span>
                 </div>
             </div>
         </section>
@@ -78,26 +70,27 @@
                 <i class="fas fa-comments"></i>
                 <span>Chat with Seller</span>
             </button>
+            <button class="btn btn-whatsapp" data-action="whatsapps">
+                <i class="fab fa-whatsapp"></i>
+                <span>WhatsApp</span>
+            </button>
             <button class="btn btn-profile" data-action="profile">
                 <i class="fas fa-user-tie"></i>
                 <span>Seller Profile</span>
             </button>
         </section>
 
-        <!-- Description & Images -->
         <section class="property-details">
             <h2>About This Property</h2>
             <p id="propertyDescription"></p>
             <div class="description-gallery" id="decImages"></div>
         </section>
 
-        <!-- Similar Properties -->
         <section class="similar-properties">
             <h2>Similar Listings</h2>
             <div class="similar-listings" id="similarItems"></div>
         </section>
 
-        <!-- Rating Modal -->
         <div id="ratingModal" class="modal">
             <div class="modal-content">
                 <button class="close-btn" data-action="close">&times;</button>
